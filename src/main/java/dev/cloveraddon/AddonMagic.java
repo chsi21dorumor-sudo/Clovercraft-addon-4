@@ -787,6 +787,7 @@ public final class AddonMagic {
       for (int t = 0; t <= fall; t += 2) {
          double f = (double)t / (double)fall;
          Vec3 pos = c.add(0.0, 40.0 * (1.0 - f), 0.0);
+                  boolean pulse = t % 6 == 0;
          AddonState.later(p.getServer(), t, () -> {
             ServerLevel l = lv(p);
             if (f < 0.1) {
@@ -796,7 +797,7 @@ public final class AddonMagic {
             puff(l, "fire", pos, 26, 1.6, 0.05);
             puff(l, "earth", pos, 8, 1.2, 0.02);
             l.sendParticles(ParticleTypes.LARGE_SMOKE, pos.x, pos.y, pos.z, 6, 1.2, 1.2, 1.2, 0.02);
-            if (t % 6 == 0) {
+                     if (pulse) {
                ringBurst(l, "key", new Vec3(pos.x, pos.y, pos.z), 2.5, 16, 0.0);
             }
          });
