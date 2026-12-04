@@ -38,9 +38,28 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
 
       - name: Build
+        shell: bash
         run: |
           chmod +x gradlew
-          ./gradlew build --stacktrace
+          ./gradlew build --stacktrace --console=plain 2>&1 | tee build.log
+
+      - name: Show the errors on the summary page
+        if: failure()
+        shell: bash
+        run: |
+          {
+            echo '## Build errors (copy this into the chat)'
+            echo '```'
+            grep -E -B2 -A8 'error:|What went wrong|FAILED|Could not resolve' build.log | head -150
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload the full build log
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-log
+          path: build.log
 
       - name: Upload addon jar
         uses: actions/upload-artifact@v4
